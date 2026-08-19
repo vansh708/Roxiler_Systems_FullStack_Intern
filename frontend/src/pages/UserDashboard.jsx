@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import api from '../api';
+import Navbar from '../components/Navbar';
 
 const UserDashboard = () => {
   const [stores, setStores] = useState([]);
@@ -18,43 +20,54 @@ const UserDashboard = () => {
   }, [search, sortBy]);
 
   const handleRating = async (storeId, currentRatingId, newRatingValue) => {
+    const loadingToast = toast.loading('Submitting rating...');
     try {
       if (currentRatingId) {
         // Modify existing rating
         await api.put(`/user/ratings/${currentRatingId}`, { rating: newRatingValue });
+        toast.success('Rating updated successfully!', { id: loadingToast });
       } else {
         // Submit new rating
         await api.post('/user/ratings', { storeId, rating: newRatingValue });
+        toast.success('Rating submitted successfully!', { id: loadingToast });
       }
       fetchStores(); // Refresh list to get updated averages
     } catch (err) {
-      alert(err.response?.data?.message || 'Error submitting rating');
+      toast.error(err.response?.data?.message || 'Error submitting rating', { id: loadingToast });
     }
   };
 
   return (
-    <div className="p-4">
-      <h2 className="text-3xl font-bold mb-6 text-gray-800">Store Directory</h2>
+    <div className="min-h-screen bg-gray-50 font-sans">
+      <Navbar roleTitle="User Portal" />
       
-      <div className="flex flex-col md:flex-row gap-4 mb-6">
-        <input 
-          type="text" 
-          placeholder="Search by name or address..." 
-          className="px-4 py-2 border rounded-md w-full md:w-1/2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select 
-          className="px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-        >
-          <option value="name">Sort by Name</option>
-          <option value="address">Sort by Address</option>
-        </select>
-      </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Available Stores</h2>
+            <p className="text-sm text-gray-500 mt-1">Discover stores and submit your ratings.</p>
+          </div>
+          
+          <div className="flex gap-4 w-full md:w-auto">
+            <input 
+              type="text" 
+              placeholder="Search stores..." 
+              className="px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 w-full md:w-64"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <select 
+              className="px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="name">Sort by Name</option>
+              <option value="rating">Sort by Rating</option>
+            </select>
+          </div>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {stores.map(store => (
           <div key={store.id} className="bg-white rounded-lg shadow-md p-6 border-t-4 border-blue-500">
             <h3 className="text-xl font-bold text-gray-900 mb-1">{store.name}</h3>
@@ -88,7 +101,8 @@ const UserDashboard = () => {
         {stores.length === 0 && (
           <p className="text-gray-500 col-span-full">No stores found matching your criteria.</p>
         )}
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

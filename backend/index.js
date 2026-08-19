@@ -28,7 +28,7 @@ app.get('/', (req, res) => {
 const PORT = process.env.PORT || 5000;
 
 // Sync database and start server
-sequelize.sync({ alter: true }) // alter: true will sync schema without dropping data
+sequelize.sync({ alter: false }) // alter: false for SQLite
   .then(() => {
     console.log('Database synced successfully.');
     app.listen(PORT, () => {

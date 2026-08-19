@@ -86,6 +86,7 @@ const submitRating = async (req, res) => {
 
     res.status(201).json(newRating);
   } catch (error) {
+    console.error('Sequelize Error details:', error.errors);
     res.status(500).json({ message: error.message });
   }
 };
